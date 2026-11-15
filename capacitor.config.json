@@ -1,0 +1,20 @@
+{
+  "appId": "com.comicbookhistorians.cultgirls",
+  "appName": "Cult Girls",
+  "webDir": "www",
+  "ios": {
+    "contentInset": "never",
+    "scrollEnabled": false,
+    "allowsLinkPreview": false,
+    "backgroundColor": "#2a1238",
+    "preferredContentMode": "mobile"
+  },
+  "plugins": {
+    "SplashScreen": {
+      "launchAutoHide": true,
+      "launchShowDuration": 800,
+      "backgroundColor": "#2a1238",
+      "showSpinner": false
+    }
+  }
+}
