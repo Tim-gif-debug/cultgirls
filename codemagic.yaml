@@ -1,6 +1,6 @@
 # Cloud build for the App Store. Everything the build needs is created from the
 # five files at the top of this repository: index.html, icon.png, splash.png,
-# package.json, capacitor.config.json. The game runs in portrait only, on iPhone.
+# package.json, capacitor.config.json. The game runs in portrait only, on iPhone and iPad.
 workflows:
   ios-app-store:
     name: iOS App Store build
@@ -56,11 +56,11 @@ workflows:
           set('UIViewControllerBasedStatusBarAppearance', '<false/>');
           set('ITSAppUsesNonExemptEncryption', '<false/>');
           set('LSApplicationCategoryType', '<string>public.app-category.games</string>');
-          set('UIDeviceFamily', '<array>\n\t\t<integer>1</integer>\n\t</array>');
+          set('UIDeviceFamily', '<array>\n\t\t<integer>1</integer>\n\t\t<integer>2</integer>\n\t</array>');
           const out = src.slice(0, start) + '\n' + entries.map(([k, v]) => '\t<key>' + k + '</key>\n\t' + v).join('\n') + '\n' + src.slice(end);
           fs.writeFileSync(plistPath, out);
           fs.copyFileSync(path.join(__dirname, 'PrivacyInfo.xcprivacy'), path.join(__dirname, '..', 'ios', 'App', 'App', 'PrivacyInfo.xcprivacy'));
-          console.log('Info.plist patched: portrait only, iPhone, full screen, status bar hidden, no non-exempt encryption, privacy manifest added.');
+          console.log('Info.plist patched: portrait only, iPhone and iPad, full screen, status bar hidden, no non-exempt encryption, privacy manifest added.');
           console.log('If Xcode does not show PrivacyInfo.xcprivacy under App, drag ios/App/App/PrivacyInfo.xcprivacy into the App group once (tick "Copy items if needed" off).');
           EOF_JS
           cat > scripts/PrivacyInfo.xcprivacy <<'EOF_PL'
@@ -97,8 +97,6 @@ workflows:
           # Apple requires a minimum iOS version of 15 or later.
           sed -i '' 's/IPHONEOS_DEPLOYMENT_TARGET = [0-9.]*;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/App.xcodeproj/project.pbxproj
           sed -i '' "s/platform :ios, '[0-9.]*'/platform :ios, '15.0'/" ios/App/Podfile
-          # iPhone only. On an iPad the game runs in iPhone compatibility mode.
-          sed -i '' 's/TARGETED_DEVICE_FAMILY = "1,2";/TARGETED_DEVICE_FAMILY = 1;/g' ios/App/App.xcodeproj/project.pbxproj
           grep -n "IPHONEOS_DEPLOYMENT_TARGET\|TARGETED_DEVICE_FAMILY\|platform :ios" ios/App/App.xcodeproj/project.pbxproj ios/App/Podfile
           npx capacitor-assets generate --ios
           npx cap sync ios
@@ -211,7 +209,7 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.0
+          agvtool new-marketing-version 1.1
       - name: Build
         script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"
     cache:
