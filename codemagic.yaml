@@ -20,6 +20,7 @@ workflows:
         script: |
           mkdir -p www assets scripts
           cp index.html www/index.html
+          cp art12.js www/art12.js
           cp icon.png assets/icon.png
           cp splash.png assets/splash.png
           cp splash.png assets/splash-dark.png
@@ -209,7 +210,7 @@ workflows:
           cd ios/App
           agvtool new-version -all $BUILD_NUMBER
           # Version shown on the App Store. Bump this for each update.
-          agvtool new-marketing-version 1.1
+          agvtool new-marketing-version 1.2
       - name: Build
         script: xcode-project build-ipa --workspace ios/App/App.xcworkspace --scheme App --export-options-plist "$HOME/export_options.plist"
     cache:
