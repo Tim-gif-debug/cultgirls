@@ -101,6 +101,9 @@ workflows:
           grep -n "IPHONEOS_DEPLOYMENT_TARGET\|TARGETED_DEVICE_FAMILY\|platform :ios" ios/App/App.xcodeproj/project.pbxproj ios/App/Podfile
           npx capacitor-assets generate --ios
           npx cap sync ios
+          # Xcode 27 refuses pod targets below iOS 15, and Capacitor's pods ask for 13.
+          sed -i '' -E 's/IPHONEOS_DEPLOYMENT_TARGET = 1[0-4](\.[0-9]+)?;/IPHONEOS_DEPLOYMENT_TARGET = 15.0;/g' ios/App/Pods/Pods.xcodeproj/project.pbxproj
+          echo "Pod targets still below iOS 15: $(grep -c -E 'IPHONEOS_DEPLOYMENT_TARGET = 1[0-4](\.[0-9]+)?;' ios/App/Pods/Pods.xcodeproj/project.pbxproj || true)"
       - name: Apply signing
         script: |
           set -e
